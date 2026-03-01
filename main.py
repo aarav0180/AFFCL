@@ -34,10 +34,16 @@ def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", type=str, default="MNIST-SVHN-FASHION", choices=['EMNIST-Letters', 'EMNIST-Letters-malicious', 
+    parser.add_argument("--dataset", type=str, default="MNIST-SVHN-FASHION", choices=['EMNIST-Letters', 'EMNIST-Letters-malicious',
                                                                             'EMNIST-Letters-shuffle', 'CIFAR100', 'MNIST-SVHN-FASHION'])
     parser.add_argument("--datadir", type=str, default="datasets/PreciseFCL/")
-    parser.add_argument("--data_split_file", type=str, default="data_split/MNISTSVHNFASHION_split_cn10_tn6_cet3_s2571.pkl")
+    parser.add_argument("--data_split_file", type=str, default=None,
+                        help="Path to split .pkl file, relative to --datadir. "
+                             "Auto-generated if not provided or file is missing.")
+    parser.add_argument("--num_clients", type=int, default=10,
+                        help="Number of federated clients (used for auto split generation).")
+    parser.add_argument("--num_tasks", type=int, default=6,
+                        help="Number of CL tasks (used for auto split generation).")
     parser.add_argument("--malicious_client_num", type=int, default=0)
     parser.add_argument("--algorithm", type=str, default="PreciseFCL", choices=['PreciseFCL'])
     parser.add_argument("--seed", type=int, default=2571)
@@ -82,8 +88,25 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     os.makedirs(args.target_dir_name, exist_ok=True)
+    os.makedirs(args.datadir, exist_ok=True)
     setup_seed(args.seed)
-    # args.target_dir = '_'.join([args.target_dir, args.dataset, args.fed_alg])
+
+    # ------------------------------------------------------------------
+    # Auto-generate the data-split file if it is missing or not specified
+    # ------------------------------------------------------------------
+    from create_data_split import get_or_create_split
+    if args.data_split_file is None:
+        args.data_split_file = get_or_create_split(
+            args.dataset, args.datadir, args.num_clients, args.num_tasks, args.seed
+        )
+    else:
+        split_full = os.path.join(args.datadir, args.data_split_file)
+        if not os.path.exists(split_full) and not os.path.exists(args.data_split_file):
+            logger.info("Split file not found — auto-generating …")
+            args.data_split_file = get_or_create_split(
+                args.dataset, args.datadir, args.num_clients, args.num_tasks, args.seed
+            )
+
     if not args.debug:
         log_name = 'run.log'
         args.log_pth = os.path.join(args.target_dir_name, log_name)

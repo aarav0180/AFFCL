@@ -1,0 +1,66 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+.pyenv/
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage
+.coverage
+.tox/
+.nox/
+.pytest_cache/
+.cache/
+
+# Jupyter
+.ipynb_checkpoints
+
+# PyTorch / models
+*.pt
+*.pth
+checkpoints/
+models/
+
+# Data and generated splits / outputs
+datasets/
+data_split/
+output*/
+output_dir/
+output_test/
+
+# Logs
+*.log
+run.log
+
+# IDEs
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Misc
+*.sqlite3
+*.db
+*.h5
+*.pkl
+
+# Mypy / type checkers
+.mypy_cache/

@@ -220,10 +220,12 @@ class FedPrecise(Server):
         for user in self.selected_users:
             for name, param in user.model.named_parameters():
                 if ('fc_classifier' in name and class_partial):
-                    class_available = torch.Tensor(user.classes_so_far).long()
+                    # make sure class indices and temp tensors are on same device as param
+                    dev = param.data.device
+                    class_available = torch.tensor(user.classes_so_far, dtype=torch.long, device=dev)
                     param_dict[name][class_available] += param.data[class_available] * user.train_samples / total_train
                     
-                    add_weight = torch.zeros([param.data.shape[0]]).cuda()
+                    add_weight = torch.zeros([param.data.shape[0]], device=dev)
                     add_weight[class_available] = user.train_samples / total_train
                 else:
                     param_dict[name] += param.data * user.train_samples / total_train

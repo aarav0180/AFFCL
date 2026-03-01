@@ -37,7 +37,12 @@ class UserPreciseFCL(User):
         
         # update last model:
         self.last_copy  = copy.deepcopy(self.model)
-        self.last_copy.cuda()
+        # move last copy to the same device as the current model parameters
+        try:
+            dev = next(self.model.parameters()).device
+        except StopIteration:
+            dev = torch.device('cpu')
+        self.last_copy.to(dev)
         self.if_last_copy = True
         
         # update dataset: 
@@ -189,10 +194,8 @@ class UserPreciseFCL(User):
     def test_all_(self, personal=False, matrix=False):
         model = self.model.classifier
 
-        model.cuda()
-        
         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-        
+        model.to(device)
         model.eval()
         
         predicts = []
