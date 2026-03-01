@@ -5,7 +5,8 @@
 # Usage:
 #   bash run.sh               # full MNIST-SVHN-FASHION run (GPU 0)
 #   bash run.sh test          # quick smoke-test (CPU, 2 clients, 2 tasks)
-#   bash run.sh emnist        # EMNIST-Letters run
+#   bash run.sh emnist        # EMNIST-Letters baseline run
+#   bash run.sh emnist_stable # EMNIST-Letters run with reduced forgetting
 #   bash run.sh cifar         # CIFAR-100 run
 # -----------------------------------------------------------------------
 
@@ -85,6 +86,30 @@ case "$MODE" in
       --device         cuda \
       --seed           ${SEED} \
       --target_dir_name output_emnist
+    ;;
+
+  emnist_stable)
+    # More conservative hyperparameters aimed at reducing catastrophic forgetting
+    create_split_and_download "EMNIST-Letters" 8 6
+    CUDA_VISIBLE_DEVICES=0 python main.py \
+      --dataset        EMNIST-Letters \
+      --datadir        "${DATADIR}" \
+      --num_clients    8 \
+      --num_tasks      6 \
+      --algorithm      PreciseFCL \
+      --num_glob_iters 120 \
+      --local_epochs   10 \
+      --lr             1e-4 \
+      --flow_lr        1e-4 \
+      --k_loss_flow    0.5 \
+      --k_flow_lastflow 0.4 \
+      --k_kd_last_cls  0.5 \
+      --k_kd_global_cls 0.5 \
+      --k_kd_feature   1.0 \
+      --flow_explore_theta 0 \
+      --device         cuda \
+      --seed           ${SEED} \
+      --target_dir_name output_emnist_stable
     ;;
 
   cifar)

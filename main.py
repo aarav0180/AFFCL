@@ -108,7 +108,10 @@ if __name__ == "__main__":
             )
 
     if not args.debug:
-        log_name = 'run.log'
+        # create a timestamped log file for each run to avoid overwriting
+        from datetime import datetime
+        timestr = datetime.now().strftime('%Y%m%d_%H%M%S')
+        log_name = f'run_{args.dataset}_{args.seed}_{timestr}.log'
         args.log_pth = os.path.join(args.target_dir_name, log_name)
         set_log_file(args.log_pth, file_only=args.ssh)
     else:
